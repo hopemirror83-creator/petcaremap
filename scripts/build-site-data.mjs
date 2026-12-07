@@ -201,7 +201,7 @@ function normalizeBusiness(row, reviewData = {}, generated = {}, manualPlace = {
   const district = row.district;
   const areaLabel = [row.city, district, row.dong].filter(Boolean).join(' ');
   const name = row.displayName || row.name;
-  const roadAddress = row.roadAddress;
+  const roadAddress = manualPlace.roadAddress || row.roadAddress;
   const lotAddress = row.lotAddress;
   const naverMapUrl = isNaverMapUrl(row.naverMapUrl) ? row.naverMapUrl : buildNaverMapUrl(name, roadAddress || lotAddress);
   const hasNaverMatch = Boolean(row.naverLocal || row.naverMatchStatus === 'matched');

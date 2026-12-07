@@ -4,5 +4,10 @@
     "naverMapReviewCount": 187,
     "naverMapPhotoAvailable": true,
     "note": "네이버 지도 화면에서 리뷰 수를 수동 확인"
+  },
+  {
+    "sourceId": "322000001020230007",
+    "roadAddress": "서울특별시 강남구 도산대로 537, RNF537 2층 (청담동)",
+    "note": "병원 측의 방문 층수 정정 요청을 반영"
   }
 ]

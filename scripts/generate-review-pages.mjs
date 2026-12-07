@@ -9,6 +9,7 @@ loadDotEnv(ROOT);
 const PUBLIC_FILE = path.join(ROOT, 'data', 'public-businesses.json');
 const NAVER_FILE = path.join(ROOT, 'data', 'naver-local-businesses.json');
 const REVIEW_FILE = path.join(ROOT, 'data', 'naver-review-sources.json');
+const MANUAL_PLACE_FILE = path.join(ROOT, 'data', 'manual-place-signals.json');
 const OUTPUT_FILE = path.join(ROOT, 'data', 'generated-review-pages.json');
 const FAILED_FILE = path.join(ROOT, 'data', 'failed-review-pages.json');
 const credentialsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
@@ -51,6 +52,8 @@ const businesses = await readJson(PUBLIC_FILE, []);
 const naverRows = await readJson(NAVER_FILE, []);
 const reviews = await readJson(REVIEW_FILE, []);
 const naverMap = new Map(naverRows.map((row) => [row.sourceId, row]));
+const manualPlaceRows = await readJson(MANUAL_PLACE_FILE, []);
+const manualPlaceMap = new Map(manualPlaceRows.map((row) => [row.sourceId, row]));
 const reviewMap = new Map(reviews.map((row) => [row.sourceId, row]));
 const existing = await readJson(OUTPUT_FILE, []);
 const existingMap = new Map(existing.map((row) => [row.sourceId, row]));
@@ -64,7 +67,10 @@ const targets = businesses
   .filter((item) => !targetCity || item.city === targetCity)
   .filter((item) => !targetDistrict || item.district === targetDistrict)
   .filter((item) => targetDistricts.size === 0 || targetDistricts.has(item.district))
-  .map((item) => ({ ...item, ...(naverMap.get(item.sourceId) || {}) }))
+  .map((item) => {
+    const merged = { ...item, ...(naverMap.get(item.sourceId) || {}) };
+    return { ...merged, roadAddress: manualPlaceMap.get(item.sourceId)?.roadAddress || merged.roadAddress };
+  })
   .filter((item) => process.env.FORCE_GEMINI_ALL === '1' || item.naverLocal || item.naverMatchStatus === 'matched' || (reviewMap.get(item.sourceId)?.sourceRefs || []).length > 0)
   .sort((a, b) => reviewScore(b) - reviewScore(a))
   .filter((item) => !existingMap.has(item.sourceId) || process.env.FORCE_GEMINI === '1')
