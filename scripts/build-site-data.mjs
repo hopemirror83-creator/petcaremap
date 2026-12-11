@@ -112,7 +112,14 @@ const mergedAll = baseRows
   .map((row) => {
     const manual = manualPlaceMap.get(row.sourceId);
     if (manual?.basicInfoOnly) {
-      const basic = { ...row, phone: manual.phone || row.phone, services: [], sourceRefs: [], reviewSignals: [] };
+      const basic = {
+        ...row,
+        phone: manual.phone || row.phone,
+        openingHours: manual.openingHours || row.openingHours,
+        services: [],
+        sourceRefs: [],
+        reviewSignals: []
+      };
       const item = normalizeBusiness(basic, {}, {}, manual);
       return {
         ...item,
