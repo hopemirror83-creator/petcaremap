@@ -106,9 +106,24 @@ const generatedMap = new Map(generatedRows.map((row) => [row.sourceId, row]));
 const naverMap = new Map(naverRows.map((row) => [row.sourceId, row]));
 const manualPlaceMap = new Map(manualPlaceRows.map((row) => [row.sourceId, row]));
 
-const mergedAll = mergeBySourceId(baseRows, naverMap)
-  .filter((row) => shouldIncludeTarget(row))
-  .map((row) => normalizeBusiness(row, reviewMap.get(row.sourceId), generatedMap.get(row.sourceId), manualPlaceMap.get(row.sourceId)))
+const mergedAll = baseRows
+  .map((base) => manualPlaceMap.get(base.sourceId)?.basicInfoOnly ? base : { ...base, ...naverMap.get(base.sourceId) })
+  .filter(shouldIncludeTarget)
+  .map((row) => {
+    const manual = manualPlaceMap.get(row.sourceId);
+    if (manual?.basicInfoOnly) {
+      const basic = { ...row, phone: manual.phone || row.phone, services: [], sourceRefs: [], reviewSignals: [] };
+      const item = normalizeBusiness(basic, {}, {}, manual);
+      return {
+        ...item,
+        basicInfoOnly: true,
+        title: item.name + ' 주소·전화번호·개원일',
+        metaDescription: item.name + '은 ' + item.roadAddress + '에 있습니다. 대표전화는 ' + item.phone + '입니다.',
+        services: [], serviceLabels: [], faqItems: []
+      };
+    }
+    return normalizeBusiness(row, reviewMap.get(row.sourceId), generatedMap.get(row.sourceId), manual);
+  })
   .filter((row) => ACTIVE_BUSINESS_TYPES.has(row.businessType))
   .sort(compareBusinesses);
 
@@ -137,10 +152,6 @@ console.log(`Area pages: ${areaGroups.length}`);
 console.log(`Type pages: ${typeGroups.length}`);
 console.log(`Longtail pages: ${longtailGroups.length}`);
 console.log(`Wrote ${path.relative(ROOT, OUTPUT_FILE)}`);
-
-function mergeBySourceId(rows, externalMap) {
-  return rows.map((row) => ({ ...row, ...(externalMap.get(row.sourceId) || {}) }));
-}
 
 function shouldIncludeTarget(row) {
   if (TARGET_SOURCE_IDS.size > 0) return TARGET_SOURCE_IDS.has(row.sourceId);

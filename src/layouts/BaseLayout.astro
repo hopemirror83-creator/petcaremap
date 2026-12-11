@@ -3,12 +3,13 @@ import '../styles/global.css';
 import { siteConfig } from '../data/siteConfig';
 
 interface Props {
+  showReviewNotice?: boolean;
   title: string;
   description: string;
   schema?: Record<string, any>;
 }
 
-const { title, description, schema } = Astro.props;
+const { title, description, schema, showReviewNotice = true } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site || 'https://petcaremap.product-pack.com').toString();
 ---
 
@@ -53,7 +54,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site || 'https://petcaremap.
         <a href="/pet-service/incheon-seohae-boarding/">애견호텔</a>
       </nav>
     </header>
-    <section class="ai-review-notice" aria-label="AI 후기 분석 안내">
+    {showReviewNotice && <section class="ai-review-notice" aria-label="AI 후기 분석 안내">
       <div>
         <strong>AI 후기 분석 안내</strong>
         <p>
@@ -61,7 +62,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site || 'https://petcaremap.
           실제 진료 결과나 치료 효과를 보장하는 내용이 아닙니다. 진료 여부와 의료적 판단은 병원에 직접 확인하시기 바랍니다.
         </p>
       </div>
-    </section>
+    </section>}
     <main>
       <slot />
     </main>

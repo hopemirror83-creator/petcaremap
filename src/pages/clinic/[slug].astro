@@ -94,19 +94,19 @@ const schema = {
         { '@type': 'ListItem', position: 3, name: item.name, item: detailUrl }
       ]
     },
-    {
+    ...(item.basicInfoOnly ? [] : [{
       '@type': 'FAQPage',
       mainEntity: (item.faqItems || []).map((faq: any) => ({
         '@type': 'Question',
         name: faq.question,
         acceptedAnswer: { '@type': 'Answer', text: faq.answer }
       }))
-    }
+    }])
   ]
 };
 ---
 
-<BaseLayout title={title} description={description} schema={schema}>
+<BaseLayout title={title} description={description} schema={schema} showReviewNotice={!item.basicInfoOnly}>
   <section class="detail-shell">
     <div class="detail-hero-card">
       <p class="eyebrow">동물병원 상세</p>
@@ -114,19 +114,21 @@ const schema = {
       <p>{item.metaDescription}</p>
       <div class="hero-action-row">
         <a class="primary-link" href={item.naverMapUrl} target="_blank" rel="noopener">네이버 지도 바로가기</a>
-        <span class="status-pill">{reviewBadge}</span>
+        {!item.basicInfoOnly && <span class="status-pill">{reviewBadge}</span>}
       </div>
       <div class="hero-meta-grid">
         <div><span>지역</span><strong>{item.areaLabel}</strong></div>
         <div><span>카테고리</span><strong>{item.category || '동물병원'}</strong></div>
         <div><span>주소</span><strong>{item.roadAddress || item.lotAddress || '확인 필요'}</strong></div>
         <div><span>전화</span><strong>{item.phone || '확인 필요'}</strong></div>
+        {item.basicInfoOnly && <div><span>개원일</span><strong>{item.permitDate}</strong></div>}
         <div><span>운영시간</span><strong>{item.openingHours || '방문 전 확인 필요'}</strong></div>
         <div><span>영업상태</span><strong>{item.operationStatus || '확인 필요'}</strong></div>
       </div>
     </div>
   </section>
 
+  {!item.basicInfoOnly && <>
   <AdSlot position="top" />
 
   <section class="decision-section">
@@ -362,4 +364,5 @@ const schema = {
   )}
 
   <AdSlot position="bottom" />
+  </>}
 </BaseLayout>
