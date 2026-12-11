@@ -117,8 +117,9 @@ const mergedAll = baseRows
       return {
         ...item,
         basicInfoOnly: true,
-        title: item.name + ' 주소·전화번호·개원일',
-        metaDescription: item.name + '은 ' + item.roadAddress + '에 있습니다. 대표전화는 ' + item.phone + '입니다.',
+        guide: manual.guide,
+        title: manual.guide?.title || item.name + ' 주소·전화번호·개원일',
+        metaDescription: manual.guide?.introduction || item.name + '은 ' + item.roadAddress + '에 있습니다. 대표전화는 ' + item.phone + '입니다.',
         services: [], serviceLabels: [], faqItems: []
       };
     }

@@ -128,6 +128,20 @@ const schema = {
     </div>
   </section>
 
+  {item.guide && (
+    <section class="decision-section prose-section">
+      <article>
+        {item.guide.sections.map((section: { heading: string; body: string; url: string; label: string }) => (
+          <section class="article-block">
+            <h2>{section.heading}</h2>
+            <p>{section.body}</p>
+            <a href={section.url}>{section.label}</a>
+          </section>
+        ))}
+      </article>
+    </section>
+  )}
+
   {!item.basicInfoOnly && <>
   <AdSlot position="top" />
 
